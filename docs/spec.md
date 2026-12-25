@@ -1,4 +1,4 @@
-# 健檢台規格
+# 監控中心規格
 
 Space slug：`jian-jian-tai`（web_fullstack，資料存後端，助理經 actions 更新）。
 
