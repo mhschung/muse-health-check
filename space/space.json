@@ -1,0 +1,8 @@
+{
+  "description": "A health-check dashboard for a Muse system showing context usage, fixed-load file sizes, and a memory-slimming approval workflow.",
+  "entry": "client/dist/index.html",
+  "name": "監控中心",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "jian-jian-tai"
+}
