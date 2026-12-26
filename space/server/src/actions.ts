@@ -196,9 +196,9 @@ export const Actions = {
           note: "主聊天室快照（建置時量測），非即時數據；由助理後續更新。",
         }),
         db.insert(schema.fixedFiles).values([
-          { name: "對齊綜述 ALIGNMENT_SYNTHESIS.md", bytes: 20836, tag: "特例排除", note: "背景系統每晚自動產生", sortOrder: 1, measuredAt },
+          { name: "對齊綜述 ALIGNMENT_SYNTHESIS.md", bytes: 20836, tag: "可整理", note: "去重：刪 MEMORY/AGENTS 已有規則、保留相處觀察；背景系統每晚自動產生", estNextSavingBytes: 1000, sortOrder: 1, measuredAt },
           { name: "MEMORY.md", bytes: 17300, tag: "可整理", note: "", estNextSavingBytes: 1000, sortOrder: 2, measuredAt },
-          { name: "人物索引（people/INDEX.md）", bytes: 9356, tag: "特例排除", note: "僅載入前段；系統維護", sortOrder: 3, measuredAt },
+          { name: "人物索引（people/INDEX.md）", bytes: 9356, tag: "可整理", note: "摘要壓一行、不刪人；僅載入前段", estNextSavingBytes: 500, sortOrder: 3, measuredAt },
           { name: "AGENTS.md", bytes: 4683, tag: "可整理", note: "規則本體，去重為主", estNextSavingBytes: 50, sortOrder: 4, measuredAt },
           { name: "SOUL.md", bytes: 1522, tag: "特例排除", note: "已精簡，不需動", sortOrder: 5, measuredAt },
           { name: "USER.md", bytes: 455, tag: "可整理", note: "", estNextSavingBytes: 150, sortOrder: 6, measuredAt },
@@ -206,10 +206,8 @@ export const Actions = {
           { name: "IDENTITY.md", bytes: 258, tag: "可整理", note: "", estNextSavingBytes: 100, sortOrder: 8, measuredAt },
         ]),
         db.insert(schema.exceptions).values([
-          { title: "對齊綜述（ALIGNMENT_SYNTHESIS）", reason: "背景系統每晚依對話重新產生並覆蓋—手改只能影響來源，不能直接整理。", sortOrder: 1 },
-          { title: "技能描述", reason: "由系統目錄產生，不寫在技能檔裡。", sortOrder: 2 },
-          { title: "人物／群組索引", reason: "系統自動維護，不手動整理。", sortOrder: 3 },
-          { title: "SOUL.md", reason: "本來就精簡（1,522 bytes），整理收益趨近於零。", sortOrder: 4 },
+          { title: "技能描述", reason: "由系統目錄產生，不寫在技能檔裡。", sortOrder: 1 },
+          { title: "SOUL.md", reason: "本來就精簡（1,522 bytes），整理收益趨近於零。", sortOrder: 2 },
         ]),
         db.insert(schema.historyRecords).values({
           recordDate: "2026-12-25 07:20",

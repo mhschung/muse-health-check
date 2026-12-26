@@ -1,11 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
-import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
-
-const FIELDS = actionFields<typeof Actions>();
 type Dashboard = ApiResponse<typeof api, "getDashboard">;
 type SlimItem = Dashboard["slimItems"][number];
 
@@ -48,7 +44,7 @@ const CATEGORY_LABEL: Record<SlimItem["category"], string> = {
 
 const STEPS = [
   { title: "盤點量測", desc: "量固定載入檔案大小，找出大戶。" },
-  { title: "特例先排除", desc: "根本動不了的（對齊綜述、技能描述、索引）一開始就排除，不進清單。" },
+  { title: "特例先排除", desc: "根本動不了的（技能描述、SOUL）一開始就排除，不進清單；對齊綜述與人物索引可整理，做法見上方檔案說明。" },
   { title: "列清單", desc: "A 可刪／B 待確認／C 保留，附預估釋放量。" },
   { title: "Chung 核准", desc: "逐項勾選核准，可排除任一項（例如第 4 項器捐協會段落）。" },
   { title: "備份原版", desc: "動手前先備份，隨時可還原。" },
@@ -64,8 +60,6 @@ function SectionTitle({ children, right }: { children: string; right?: React.Rea
   );
 }
 
-const inputCls =
-  "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]";
 const btnPrimary =
   "rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50";
 const btnGhost =
@@ -118,17 +112,6 @@ export function App() {
     <div className="min-h-screen bg-[var(--bg)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       <main className="mx-auto w-full max-w-3xl px-4 pb-10">
-        {/* 呼叫方式：一行小提醒 */}
-        <section
-          aria-label="呼叫方式"
-          className="mt-4 rounded-xl bg-[var(--warn-bg)] px-3 py-2.5"
-        >
-          <p className="text-[13px] text-[var(--text)] sm:text-sm">
-            至聊天室喊<strong className="font-semibold text-[var(--accent)]">「更新監測」</strong>
-            ，即可更新監測紀錄與現況
-          </p>
-        </section>
-
         {dashboard.isPending && (
           <p className="py-10 text-center text-sm text-[var(--dim)]">載入中…</p>
         )}
@@ -156,17 +139,25 @@ export function App() {
           <>
             {/* 總覽 */}
             <section aria-label="總覽" className="mt-4 rounded-2xl bg-[var(--surface)] p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-1">
-                <h2 className="text-base font-bold text-[var(--text)]">主聊天室上下文</h2>
-                <span className="text-xs text-[var(--dim)]">
+              {/* 回原畫面大小比例：標題＋量測列、百分比＋tokens 列位置不動；
+                  只把黃底句一排挪到百分比列右側空白處靠右，與該列上緣
+                  輕微重疊（tokens 文字上方），不另外佔一排高度。 */}
+              <div className="flex items-baseline justify-between gap-x-2">
+                <h2 className="shrink-0 text-lg font-bold leading-7 text-[var(--text)]">主聊天室上下文</h2>
+                <span className="tnum shrink-0 whitespace-nowrap text-right text-sm text-[var(--dim)]">
                   量測 {stamp(snapshot.measuredAt)}・快照，非即時
                 </span>
               </div>
-              <div className="tnum mt-2 flex flex-wrap items-baseline gap-x-2">
-                <span className="text-3xl font-bold text-[var(--text)]">
+              <p className="relative z-10 ml-auto mt-1 w-fit whitespace-nowrap rounded-md bg-[var(--warn-bg)] px-2 py-1 text-right text-xs leading-4 text-[var(--text)] sm:px-2.5 sm:text-[13px] sm:leading-5">
+                聊天室喊
+                <strong className="font-semibold text-[var(--accent)]">「更新監測」</strong>
+                ，可立即更新現況
+              </p>
+              <div className="-mt-3 flex items-baseline gap-x-2">
+                <span className="tnum shrink-0 text-4xl font-bold leading-none text-[var(--text)]">
                   {Math.round((snapshot.usedTokens / snapshot.windowTokens) * 100)}%
                 </span>
-                <span className="text-sm text-[var(--dim)]">
+                <span className="tnum whitespace-nowrap text-sm text-[var(--dim)]">
                   {fmt(snapshot.usedTokens)} / {fmt(snapshot.windowTokens)} tokens
                 </span>
               </div>
@@ -346,7 +337,6 @@ export function App() {
                   ))}
                 </ul>
               )}
-              <AnomalyForm onError={onError} onDone={invalidate} />
             </section>
 
             {/* 精簡流程 */}
@@ -662,77 +652,3 @@ function AnomalyRow({
     </li>
   );
 }
-
-function AnomalyForm({
-  onError,
-  onDone,
-}: {
-  onError: (e: unknown) => void;
-  onDone: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [detail, setDetail] = useState("");
-  const [error, setError] = useState("");
-  const add = useMutation({
-    mutationFn: () => api.addAnomaly({ title: title.trim(), detail: detail.trim() }),
-    onSuccess: () => {
-      setTitle("");
-      setDetail("");
-      setOpen(false);
-    },
-    onError,
-    onSettled: onDone,
-  });
-  if (!open)
-    return (
-      <button type="button" className={`${btnGhost} mt-3 w-full`} onClick={() => setOpen(true)}>
-        ＋ 新增異常（已查證才加）
-      </button>
-    );
-  return (
-    <form
-      className="mt-3 space-y-2 rounded-2xl bg-[var(--surface)] p-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!title.trim()) {
-          setError("請填異常標題。");
-          return;
-        }
-        setError("");
-        add.mutate();
-      }}
-    >
-      <label className="block text-xs text-[var(--dim)]">
-        異常標題
-        <input
-          {...FIELDS.addAnomaly.title}
-          aria-label="異常標題"
-          className={inputCls}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </label>
-      <label className="block text-xs text-[var(--dim)]">
-        細節（選填）
-        <input
-          {...FIELDS.addAnomaly.detail}
-          aria-label="異常細節"
-          className={inputCls}
-          value={detail}
-          onChange={(e) => setDetail(e.target.value)}
-        />
-      </label>
-      {error && <p className="text-xs text-[var(--warn)]">{error}</p>}
-      <div className="flex gap-2">
-        <button type="submit" className={btnPrimary} disabled={add.isPending}>
-          加入異常清單
-        </button>
-        <button type="button" className={btnGhost} onClick={() => setOpen(false)}>
-          取消
-        </button>
-      </div>
-    </form>
-  );
-}
-

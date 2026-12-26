@@ -64,6 +64,13 @@
       "when": 1798171611053,
       "tag": "0009_rename_health_check_to_monitoring_center",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798247847164,
+      "tag": "0010_open_alignment_synthesis_and_people_index_to_cleanup",
+      "breakpoints": true
     }
   ]
 }
