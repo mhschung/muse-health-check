@@ -71,6 +71,13 @@
       "when": 1798247847164,
       "tag": "0010_open_alignment_synthesis_and_people_index_to_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798248501225,
+      "tag": "0011_chinese_only_names_for_alignment_synthesis_and_people_index",
+      "breakpoints": true
     }
   ]
 }

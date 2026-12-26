@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import { api, type ApiResponse } from "./api";
@@ -73,17 +72,12 @@ export function App() {
     queryKey: ["dashboard"],
     queryFn: () => api.getDashboard({}),
   });
-  const [notice, setNotice] = useState("");
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-  const onError = (e: unknown) =>
-    setNotice(e instanceof Error ? e.message : "操作失敗，請再試一次。");
 
   const seed = useMutation({
     mutationFn: () => api.seedInitialData({}),
-    onSuccess: () => setNotice("已載入 12-25 08:29 實測資料。"),
-    onError,
-    onSettled: invalidate,
+    onSuccess: invalidate,
   });
 
   const data = dashboard.data;
@@ -233,9 +227,7 @@ export function App() {
                           i.status === "待核准" ||
                           i.status === "已核准"),
                     )}
-                    onError={onError}
                     onDone={invalidate}
-                    onNotice={setNotice}
                   />
                 ))}
               </ul>
@@ -276,7 +268,6 @@ export function App() {
                     <SlimRow
                       key={item.id}
                       item={item}
-                      onError={onError}
                       onDone={invalidate}
                     />
                   ))}
@@ -333,7 +324,7 @@ export function App() {
               ) : (
                 <ul className="space-y-2">
                   {openAnomalies.map((a) => (
-                    <AnomalyRow key={a.id} anomaly={a} onError={onError} onDone={invalidate} />
+                    <AnomalyRow key={a.id} anomaly={a} onDone={invalidate} />
                   ))}
                 </ul>
               )}
@@ -386,14 +377,6 @@ export function App() {
           </>
         )}
 
-        {notice && (
-          <p
-            role="status"
-            className="sticky bottom-safe-offset-4 z-10 mt-4 rounded-xl bg-[var(--warn-bg)] px-4 py-3 text-sm text-[var(--text)] shadow-lg"
-          >
-            {notice}
-          </p>
-        )}
       </main>
     </div>
   );
@@ -403,28 +386,17 @@ function FileRow({
   file,
   maxBytes,
   queued,
-  onError,
   onDone,
-  onNotice,
 }: {
   file: Dashboard["files"][number];
   maxBytes: number;
   queued: boolean;
-  onError: (e: unknown) => void;
   onDone: () => void;
-  onNotice: (msg: string) => void;
 }) {
   const excluded = file.tag === "特例排除";
   const requestCleanup = useMutation({
     mutationFn: () => api.requestCleanup({ fileId: file.id }),
-    onSuccess: (r) =>
-      onNotice(
-        r.created
-          ? `待核准：${r.title}。要立即清理，請至聊天室喊「開始清理」，助理盤點後列 A/B/C 清單給你核准，核准前不動檔案。`
-          : `${r.title} 已在待核准清單中，不用重複排。要立即清理，請至聊天室喊「開始清理」。`,
-      ),
-    onError,
-    onSettled: onDone,
+    onSuccess: onDone,
   });
   return (
     <li className={excluded ? "opacity-60" : undefined}>
@@ -492,23 +464,19 @@ function FileRow({
 
 function SlimRow({
   item,
-  onError,
   onDone,
 }: {
   item: SlimItem;
-  onError: (e: unknown) => void;
   onDone: () => void;
 }) {
   const setStatus = useMutation({
     mutationFn: (status: SlimItem["status"]) =>
       api.updateSlimItemStatus({ id: item.id, status }),
-    onError,
-    onSettled: onDone,
+    onSuccess: onDone,
   });
   const remove = useMutation({
     mutationFn: () => api.deleteSlimItem({ id: item.id }),
-    onError,
-    onSettled: onDone,
+    onSuccess: onDone,
   });
 
   // 已完成項目不進清單（見 visibleSlimItems），清理成果看下方歷史紀錄。
@@ -618,17 +586,14 @@ function SlimRow({
 
 function AnomalyRow({
   anomaly,
-  onError,
   onDone,
 }: {
   anomaly: Dashboard["anomalies"][number];
-  onError: (e: unknown) => void;
   onDone: () => void;
 }) {
   const resolve = useMutation({
     mutationFn: () => api.resolveAnomaly({ id: anomaly.id }),
-    onError,
-    onSettled: onDone,
+    onSuccess: onDone,
   });
   return (
     <li className="rounded-xl bg-[var(--warn-bg)] px-4 py-3">
